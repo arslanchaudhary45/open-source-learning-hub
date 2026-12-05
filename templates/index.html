@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Total items</div><div class="value">{{ stats.total }}</div></div>
+  <div class="stat"><div class="label">Tutorials</div><div class="value">{{ stats.tutorials }}</div></div>
+  <div class="stat"><div class="label">Projects</div><div class="value">{{ stats.projects }}</div></div>
+  <div class="stat"><div class="label">Resources</div><div class="value">{{ stats.resources }}</div></div>
+  <div class="stat"><div class="label">Total likes</div><div class="value">{{ stats.likes }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Publish a tutorial, project or resource</h2>
+  <form method="post" action="{{ url_for('add') }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" placeholder="e.g. Flask in an Afternoon" required>
+      </div>
+      <div class="field">
+        <label for="author">Author</label>
+        <input type="text" id="author" name="author" placeholder="Your name" required>
+      </div>
+      <div class="field">
+        <label for="kind">Kind</label>
+        <select id="kind" name="kind">
+          {% for k in kinds %}
+          <option value="{{ k }}">{{ k }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        <input type="text" id="category" name="category" placeholder="e.g. Web Development" required>
+      </div>
+      <div class="field">
+        <label for="level">Level</label>
+        <select id="level" name="level">
+          {% for l in levels %}
+          <option value="{{ l }}">{{ l }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="url">Link</label>
+        <input type="url" id="url" name="url" placeholder="https://...">
+      </div>
+    </div>
+    <div class="field" style="margin-top: 10px;">
+      <label for="description">Description</label>
+      <input type="text" id="description" name="description" placeholder="What will people learn?">
+    </div>
+    <button class="btn" type="submit" style="margin-top: 12px;">Publish</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Browse the hub</h2>
+  <form method="get" action="{{ url_for('index') }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="search">Search</label>
+        <input type="text" id="search" name="search" value="{{ search }}" placeholder="Search title, author, description">
+      </div>
+      <div class="field">
+        <label for="kind">Kind</label>
+        <select id="kind" name="kind">
+          <option value="all">All kinds</option>
+          {% for k in kinds %}
+          <option value="{{ k }}" {{ 'selected' if k == kind else '' }}>{{ k }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="level">Level</label>
+        <select id="level" name="level">
+          <option value="all">All levels</option>
+          {% for l in levels %}
+          <option value="{{ l }}" {{ 'selected' if l == level else '' }}>{{ l }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="all">All categories</option>
+          {% for c in categories %}
+          <option value="{{ c }}" {{ 'selected' if c == category else '' }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button class="btn secondary" type="submit" style="margin-top: 12px;">Filter</button>
+  </form>
+  {% if items %}
+  <table style="margin-top: 16px;">
+    <thead>
+      <tr><th>Item</th><th>Kind</th><th>Level</th><th>Category</th><th class="num">Likes</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for i in items %}
+      <tr>
+        <td><strong>{{ i.title }}</strong><br><span class="help">by {{ i.author }} &middot; #{{ i.id }} &middot; {{ i.created }}</span><br>{{ i.description }}{% if i.url %}<br><a href="{{ i.url }}" target="_blank" rel="noopener">{{ i.url }}</a>{% endif %}</td>
+        <td><span class="badge {{ i.kind_badge }}">{{ i.kind }}</span></td>
+        <td><span class="badge {{ i.level_badge }}">{{ i.level }}</span></td>
+        <td>{{ i.category }}</td>
+        <td class="num">{{ i.likes }}</td>
+        <td>
+          <div class="btn-row">
+            <form class="inline" method="post" action="{{ url_for('like', item_id=i.id) }}">
+              <button class="btn small" type="submit">Like</button>
+            </form>
+            <form class="inline" method="post" action="{{ url_for('delete', item_id=i.id) }}">
+              <button class="btn small danger" type="submit" data-confirm="Delete '{{ i.title }}'?">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No items match. Publish the first one above.</p>
+  {% endif %}
+</div>
+{% endblock %}
